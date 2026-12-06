@@ -93,9 +93,11 @@ runs:
               -H "Accept: application/vnd.github+json" \
               "${API_URL}")"
           fi
-          VERSION="$(printf '%s\n' "${RELEASE_JSON}" \
-            | grep -m1 '"tag_name"' \
-            | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')"
+          VERSION=""
+          TAG_RE='"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)"'
+          if [[ "${RELEASE_JSON}" =~ ${TAG_RE} ]]; then
+            VERSION="${BASH_REMATCH[1]}"
+          fi
           if [ -z "${VERSION}" ] || [ "${VERSION}" = "latest" ]; then
             echo "::error::Could not determine latest version"
             exit 1
